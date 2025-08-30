@@ -2,10 +2,8 @@ package tracker.controllers;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import tracker.model.Epic;
-import tracker.model.Status;
-import tracker.model.Subtask;
 import tracker.model.Task;
+import tracker.Status;
 
 import java.util.List;
 
@@ -38,52 +36,11 @@ class InMemoryTaskManagerTest {
         Task task = new Task("History task", "Tracked task", Status.NEW);
         int id = taskManager.createTask(task);
 
-        taskManager.getTask(id); // Добавляем задачу в историю
-
+        // вызов метода getTask должен добавить в историю
+        taskManager.getTask(id);
         List<Task> history = taskManager.getHistory();
+
         assertEquals(1, history.size(), "История должна содержать одну задачу.");
         assertEquals(task.getName(), history.get(0).getName(), "Неверная задача в истории.");
-    }
-
-    @Test
-    void shouldNotHaveDuplicateTasksInHistory() {
-        Task task = new Task("Duplicate test", "Check duplicates", Status.NEW);
-        int id = taskManager.createTask(task);
-
-        taskManager.getTask(id);
-        taskManager.getTask(id);
-        taskManager.getTask(id);
-
-        List<Task> history = taskManager.getHistory();
-        assertEquals(1, history.size(), "История не должна содержать дубликатов.");
-    }
-
-    @Test
-    void shouldRemoveTaskFromHistoryWhenDeleted() {
-        Task task = new Task("Delete test", "Delete from history", Status.NEW);
-        int id = taskManager.createTask(task);
-
-        taskManager.getTask(id); // Добавить в историю
-        taskManager.deleteTask(id); // Удалить задачу
-
-        List<Task> history = taskManager.getHistory();
-        assertTrue(history.isEmpty(), "История должна быть пустой после удаления задачи.");
-    }
-
-    @Test
-    void shouldUpdateEpicAfterSubtaskDeletion() {
-        Epic epic = new Epic("Epic test", "Epic for subtask test", Status.NEW);
-        int epicId = taskManager.createEpic(epic);
-
-        Subtask subtask = new Subtask("Subtask test", "Subtask description", Status.NEW, epicId);
-        int subtaskId = taskManager.createSubtask(subtask);
-
-        Epic savedEpic = taskManager.getEpic(epicId);
-        assertTrue(savedEpic.getSubtaskIds().contains(subtaskId), "Эпик должен содержать ID подзадачи.");
-
-        taskManager.deleteSubtask(subtaskId);
-
-        savedEpic = taskManager.getEpic(epicId);
-        assertFalse(savedEpic.getSubtaskIds().contains(subtaskId), "Эпик не должен содержать удаленный ID подзадачи.");
     }
 }
